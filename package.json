@@ -1,0 +1,66 @@
+{
+  "name": "dsh-go-bridge",
+  "version": "1.2.0",
+  "private": true,
+  "description": "DSH Bridge · 在本机查询短信、通知历史和设备状态。首次连接在手机确认一次。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "手机助手",
+      "en": "DSH Bridge"
+    },
+    "icon": "wrench",
+    "contributes": {
+      "composer.tools": [
+        {
+          "id": "connect",
+          "label": {
+            "zh": "手机助手",
+            "en": "Bridge"
+          },
+          "icon": "wrench",
+          "panel": "bridge"
+        }
+      ],
+      "panels": [
+        {
+          "id": "bridge",
+          "title": {
+            "zh": "手机助手",
+            "en": "DSH Bridge"
+          },
+          "icon": "wrench",
+          "placement": [
+            "chat.panel",
+            "plugin"
+          ],
+          "presentation": "sheet"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1617 @@
+[
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "name": "sms_recent",
+    "description": "倒序读取收发短信，沿 next_cursor 可读完",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["number"]
+    },
+    "name": "sms_by_number",
+    "description": "按对方号码或前缀读短信",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "read": {
+          "description": "是否已读，false 仅未读收件箱",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "会话 ID",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["keywords"]
+    },
+    "name": "sms_search",
+    "description": "搜索短信正文",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "from_ms",
+        "to_ms"
+      ]
+    },
+    "name": "sms_by_time",
+    "description": "读取时间区间的短信",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "会话 ID",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "name": "sms_unread",
+    "description": "未读收件箱，不改变已读状态",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "read": {
+          "description": "是否已读，false 仅未读收件箱",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "name": "sms_threads",
+    "description": "按最近匹配短信列出不重复的会话",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "会话 ID",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["thread_id"]
+    },
+    "name": "sms_thread_messages",
+    "description": "按会话分页读短信",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {"id": {
+        "description": "短信 ID",
+        "maximum": 9007199254740991,
+        "type": "integer",
+        "minimum": 0
+      }},
+      "required": ["id"]
+    },
+    "name": "sms_get",
+    "description": "读取单条短信详情",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["after_id"]
+    },
+    "name": "sms_since",
+    "description": "读取 ID 大于 after_id 的新增短信，翻完全部页后记录最大 ID",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["sim_id"]
+    },
+    "name": "sms_by_sim",
+    "description": "按 SIM 订阅读取短信",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["signature"]
+    },
+    "name": "sms_by_signature",
+    "description": "按【签名】查询",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "是否已读，false 仅未读收件箱",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "会话 ID",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "name": "sms_statistics",
+    "description": "统计收发、未读、来源、日期分布，不返回正文",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "read": {
+          "description": "是否已读，false 仅未读收件箱",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "signature": {
+          "minLength": 1,
+          "description": "短信签名，如菜鸟，不必带【】",
+          "type": "string",
+          "maxLength": 256
+        },
+        "prefix": {
+          "description": "号码按前缀匹配",
+          "type": "boolean"
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "number": {
+          "minLength": 1,
+          "description": "对方号码，兼容 +86",
+          "type": "string",
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "会话 ID",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "folder": {
+          "minLength": 1,
+          "description": "默认接收和已发送",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "inbox",
+            "sent"
+          ]
+        },
+        "sim_id": {
+          "description": "订阅 ID，非卡槽序号",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": -1
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "name": "sms_query",
+    "description": "组合筛选短信，按时间和 ID 降序",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": []
+    },
+    "name": "notification_list",
+    "description": "当前通知栏，非聊天记录",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": []
+    },
+    "name": "notification_history",
+    "description": "本机已记录的通知快照，含已消失通知，默认倒序",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "source": {
+          "minLength": 1,
+          "description": "默认当前，历史需单独启用",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "active",
+            "history"
+          ]
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": ["app"]
+    },
+    "name": "notification_by_app",
+    "description": "按应用查当前或历史通知",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "source": {
+          "minLength": 1,
+          "description": "默认当前，历史需单独启用",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "active",
+            "history"
+          ]
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": ["keywords"]
+    },
+    "name": "notification_search",
+    "description": "关键词搜索标题和正文，可选历史",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "after_id": {
+          "description": "增量下界 ID，不含",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": ["after_id"]
+    },
+    "name": "notification_since",
+    "description": "历史增量，按记录 ID 升序，记录最后 ID 继续",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "ongoing": {
+          "description": "筛选常驻标记",
+          "type": "boolean"
+        },
+        "keywords": {
+          "minLength": 1,
+          "description": "关键词，多个用空格分隔",
+          "type": "string",
+          "maxLength": 256
+        },
+        "match": {
+          "minLength": 1,
+          "description": "默认 all",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "from_ms": {
+          "description": "起始 Unix 毫秒（含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "minLength": 1,
+          "description": "排除词，空格分隔，命中任意即排除",
+          "type": "string",
+          "maxLength": 256
+        },
+        "source": {
+          "minLength": 1,
+          "description": "默认当前，历史需单独启用",
+          "type": "string",
+          "maxLength": 256,
+          "enum": [
+            "active",
+            "history"
+          ]
+        },
+        "to_ms": {
+          "description": "截止 Unix 毫秒（不含）",
+          "maximum": 9007199254740991,
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "minLength": 1,
+          "description": "通知分类，如 msg、call",
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": []
+    },
+    "name": "notification_statistics",
+    "description": "通知快照数量、应用及日期分布",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "name": "device_status",
+    "description": "电量、温度、系统、存储、内存、网络和当前时间",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": []
+    },
+    "name": "app_list",
+    "description": "搜索可见的有桌面入口的应用",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {"package": {
+        "minLength": 1,
+        "description": "完整包名，精确匹配",
+        "type": "string",
+        "maxLength": 256
+      }},
+      "required": ["package"]
+    },
+    "name": "app_status",
+    "description": "按包名查版本、启用状态、安装及更新时间，受系统可见性限制",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "days": {
+          "description": "含今天的本地自然日数，默认 1",
+          "maximum": 7,
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": []
+    },
+    "name": "app_usage",
+    "description": "按应用汇总近期前台时长与最后使用时间，需使用情况访问权",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "minLength": 1,
+          "description": "同条件上一页 next_cursor",
+          "type": "string",
+          "maxLength": 256
+        },
+        "app": {
+          "minLength": 1,
+          "description": "应用名或包名，忽略大小写的子串",
+          "type": "string",
+          "maxLength": 256
+        },
+        "package": {
+          "minLength": 1,
+          "description": "完整包名，精确匹配",
+          "type": "string",
+          "maxLength": 256
+        },
+        "limit": {
+          "description": "默认 20",
+          "maximum": 50,
+          "type": "integer",
+          "minimum": 1
+        },
+        "days": {
+          "description": "含今天的本地自然日数，默认 1",
+          "maximum": 7,
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": []
+    },
+    "name": "app_recent",
+    "description": "近期转入前台的活动事件，不等于当前进程列表，需使用情况访问权",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "name": "bridge_status",
+    "description": "本地桥接服务、授权状态、模块与历史记录状态",
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  }
+]
