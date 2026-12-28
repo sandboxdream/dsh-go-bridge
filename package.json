@@ -1,8 +1,8 @@
 {
   "name": "dsh-go-bridge",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
-  "description": "DSH Bridge · 在本机查询短信、通知历史和设备状态。首次连接在手机确认一次。",
+  "description": "手机助手 · 安装后请求配对，只读查询短信、通知和设备状态，提供离线恢复提示。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -35,6 +35,9 @@
     },
     "icon": "wrench",
     "contributes": {
+      "composer.strip": [
+        { "id": "pairing", "icon": "phone", "panel": "bridge" }
+      ],
       "composer.tools": [
         {
           "id": "connect",

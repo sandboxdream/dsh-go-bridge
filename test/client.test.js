@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createPublicKey, verify, sign, generateKeyPairSync } from 'node:crypto'
 import { identity } from '../lib/identity.js'
 import { BridgeClient } from '../lib/client.js'
+import { installRecovery } from '../lib/recovery.js'
 import { installPanel } from '../lib/panel.js'
 
 function localServer() {
@@ -13,10 +14,10 @@ function localServer() {
   const server = keys.publicKey.export({type:'spki',format:'der'}).toString('base64')
   return {
     server,
-    challenge(path) {
+    challenge(path, domain = 'server') {
       const fresh = new URL(path,'http://localhost').searchParams.get('client')
       const nonce = 'A'.repeat(32)
-      const proof = sign('sha256', Buffer.from(['DSH-Bridge/server/1',fresh,nonce].join('\n')),keys.privateKey)
+      const proof = sign('sha256', Buffer.from(['DSH-Bridge/' + domain + '/1',fresh,nonce].join('\n')),keys.privateKey)
       return {status:200,text:JSON.stringify({nonce,server,proof:proof.toString('base64')})}
     }
   }
@@ -36,7 +37,7 @@ test('model calls cannot initiate pairing or create a key', async t => {
   assert.equal(client.getKey(false), null)
 })
 
-test('only a native panel action requests approval and the key survives reload', async t => {
+test('manual pairing requests approval and the key survives reload', async t => {
   const local = localServer()
   let reg
   const client = setup(t, async (path, body) => {
@@ -137,4 +138,120 @@ test('first pairing skips unrelated local services', async t => {
   await client.pair()
   assert.deepEqual(posts,[18766])
   assert.equal(client.getKey(false).server,local.server)
+})
+
+
+test('without an installation invitation no key is created', async t => {
+  let hits=0
+  const client=setup(t, async (path,body) => {
+    assert.match(path,/&install=1$/)
+    assert.equal(body,undefined)
+    hits++
+    return {status:404,text:''}
+  })
+  assert.equal(await client.acceptInvitation(),null)
+  assert.equal(hits,3)
+  assert.equal(client.getKey(false),null)
+})
+
+test('a signed install invitation triggers one request and the matching strip', async t => {
+  const local=localServer()
+  let posted=0
+  const client=setup(t, async (path, body) => {
+    if (body === undefined) return local.challenge(path, 'install')
+    assert.equal(path, '/plugin/install')
+    assert.ok(body.endsWith(':' + local.server))
+    posted++
+    return {status:200,text:'pending'}
+  })
+  let feed, panel, label
+  const session=installPanel({
+    panel(_,value){panel=value}, strip(_,fn){feed=fn}
+  },client)
+  const stop=feed({},value=>{label=value})
+  assert.equal(label,null)
+  await session.onInstall()
+  assert.equal(posted,1)
+  assert.ok(label.text.includes(client.getKey(false).code))
+  assert.equal(panel.view().children[1].value,client.getKey(false).code)
+  stop()
+  session.dispose()
+})
+
+test('normal proof cannot invite and automatic invitations cannot replace the pin', async t => {
+  const local=localServer()
+  const old=localServer()
+  let domain='server'
+  let posts=0
+  const client=setup(t, async (path, body) => {
+    if (body) posts++
+    return local.challenge(path, domain)
+  })
+  await client.acceptInvitation()
+  assert.equal(client.getKey(false),null)
+  client.getKey(true).pin(old.server)
+  domain='install'
+  await client.acceptInvitation()
+  assert.equal(posts,0)
+  assert.equal(client.getKey(false).server,old.server)
+})
+
+test('offline, unpaired, identity and Android permission errors are separate', async t => {
+  const local=localServer()
+  let mode='offline'
+  const client=setup(t, async (path, body) => {
+    if (mode==='offline') throw new Error('connection refused')
+    if (mode==='untrusted') return localServer().challenge(path)
+    if (!body) return local.challenge(path)
+    return {status:200, text:JSON.stringify({jsonrpc:'2.0',id:1,result:{isError:true,
+      content:[{type:'text',text:JSON.stringify({code:'SMS_PERMISSION'})}]}})}
+  })
+  await assert.rejects(client.call('sms_recent',{}), /BRIDGE_UNPAIRED/)
+  client.getKey(true).pin(local.server)
+  await assert.rejects(client.call('sms_recent',{}), /BRIDGE_OFFLINE.*mcp__phone__open.*dev.shmx.smsbridge/)
+  mode='untrusted'
+  await assert.rejects(client.call('sms_recent',{}), /BRIDGE_IDENTITY/)
+  mode='permission'
+  await assert.rejects(client.call('sms_recent',{}), /短信读取权限/)
+})
+
+test('the prompt provides a bounded recovery policy with explicit stop conditions', () => {
+  let policy
+  installRecovery({inject(deps, register) {
+    assert.deepEqual(deps,['systemPrompt'])
+    register({systemPrompt:{section(p){policy=p}}})
+  }})
+  assert.equal(policy.interpolate,false)
+  assert.ok(!policy.complete)
+  for (const word of ['BRIDGE_OFFLINE','mcp__phone__open','mcp__phone__screen','mcp__phone__tap','dev.shmx.smsbridge','一次','不能代为','配对']) {
+    assert.ok(policy.text.includes(word))
+  }
+})
+
+test('pending identity permits only ping, never wake-up or disclosure before approval', async t => {
+  const local=localServer()
+  let mode='offline'
+  const sent=[]
+  const client=setup(t, async (path,body) => {
+    if (mode==='offline') throw new Error('connection refused')
+    if (!body) return local.challenge(path)
+    sent.push(JSON.parse(body).method)
+    if (mode==='denied') return {status:401,text:''}
+    const result = sent.at(-1)==='ping' ? {} : {content:[{type:'text',text:'OK'}]}
+    return {status:200,text:JSON.stringify({jsonrpc:'2.0',id:1,result})}
+  })
+  client.getKey(true).pin(local.server,true)
+  await assert.rejects(client.call('sms_search',{keywords:'private'}), /BRIDGE_UNPAIRED/)
+  mode='denied'
+  await assert.rejects(client.call('sms_search',{keywords:'private'}), /BRIDGE_AUTH/)
+  assert.deepEqual(sent,['ping'])
+  assert.equal(client.getKey(false).pending,true)
+  mode='approved'
+  assert.equal(await client.call('sms_search',{keywords:'private'}),'OK')
+  assert.deepEqual(sent,['ping','ping','tools/call'])
+  assert.equal(client.getKey(false).pending,false)
+  mode='denied'
+  await assert.rejects(client.call('device_status',{}), /BRIDGE_AUTH/)
+  mode='offline'
+  await assert.rejects(client.call('device_status',{}), /BRIDGE_UNPAIRED/)
 })
