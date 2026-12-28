@@ -74,7 +74,7 @@ test('abort and rejected challenge do not send query payloads', async t => {
   const client = setup(t, async path => { calls.push(path); return {status:401, text:'invalid'} })
   client.getKey(true).pin(localServer().server)
   await assert.rejects(client.call('sms_recent', {}))
-  assert.equal(calls.length, 1)
+  assert.equal(calls.length, 3)
   assert.ok(calls[0].startsWith('/plugin/challenge?'))
   await assert.rejects(client.call('sms_recent', {}, AbortSignal.abort()), {name:'AbortError'})
 })
@@ -89,8 +89,8 @@ test('an unrecognized listener gets no tool request or search text', async t => 
   })
   client.getKey(true).pin(original.server)
   await assert.rejects(client.call('sms_search', {keywords:'private search'}))
-  assert.equal(calls.length, 1)
-  assert.equal(calls[0].body, undefined)
+  assert.equal(calls.length, 3)
+  assert.ok(calls.every(c => c.body === undefined))
   assert.ok(!calls[0].path.includes('private'))
 })
 
@@ -103,5 +103,38 @@ test('a proof from a different request is not accepted', async t => {
   })
   client.getKey(true).pin(local.server)
   await assert.rejects(client.call('sms_recent', {}))
-  assert.equal(calls.length, 1)
+  assert.equal(calls.length, 3)
+})
+
+test('a busy default port falls back without transmitting private data or repeating calls', async t => {
+  const local = localServer()
+  const other = localServer()
+  const attempts = []
+  let active = 18767
+  const client = setup(t, async (path, body, auth, signal, agent, port) => {
+    attempts.push([port, body !== undefined])
+    if (body === undefined) return (port === active ? local : other).challenge(path)
+    assert.equal(port, active)
+    return {status:200, text:JSON.stringify({jsonrpc:'2.0', id:1, result:{content:[{type:'text',text:'OK'}]}})}
+  })
+  client.getKey(true).pin(local.server)
+  assert.equal(await client.call('sms_recent', {}), 'OK')
+  assert.deepEqual(attempts, [[18765,false],[18766,false],[18767,false],[18767,true]])
+  attempts.length = 0
+  active = 18765
+  assert.equal(await client.call('sms_recent', {}), 'OK')
+  assert.deepEqual(attempts, [[18767,false],[18765,false],[18765,true]])
+})
+
+test('first pairing skips unrelated local services', async t => {
+  const local = localServer()
+  const posts = []
+  const client = setup(t, async (path, body, auth, signal, agent, port) => {
+    if (body === undefined) return port === 18765 ? {status:200,text:'unrelated'} : local.challenge(path)
+    posts.push(port)
+    return {status:200,text:'pending'}
+  })
+  await client.pair()
+  assert.deepEqual(posts,[18766])
+  assert.equal(client.getKey(false).server,local.server)
 })

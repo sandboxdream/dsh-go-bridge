@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-bridge",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "DSH Bridge · 在本机查询短信、通知历史和设备状态。首次连接在手机确认一次。",
   "type": "module",
