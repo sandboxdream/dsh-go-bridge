@@ -1,8 +1,8 @@
 {
-  "name": "dsh-go-bridge",
-  "version": "1.3.0",
+  "name": "shmx-xunxia",
+  "version": "1.4.0",
   "private": true,
-  "description": "手机助手 · 安装后请求配对，只读查询短信、通知和设备状态，提供离线恢复提示。",
+  "description": "讯匣 · 配对、查看权限、只读查询短信、通知和设备状态。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -30,38 +30,61 @@
   "dshGo": {
     "v": 1,
     "title": {
-      "zh": "手机助手",
-      "en": "DSH Bridge"
+      "zh": "讯匣",
+      "en": "Xunxia"
     },
-    "icon": "wrench",
+    "icon": "phone",
     "contributes": {
       "composer.strip": [
-        { "id": "pairing", "icon": "phone", "panel": "bridge" }
+        {
+          "id": "connection",
+          "icon": "phone",
+          "panel": "dashboard"
+        }
       ],
       "composer.tools": [
         {
-          "id": "connect",
+          "id": "manage",
           "label": {
-            "zh": "手机助手",
-            "en": "Bridge"
+            "zh": "讯匣",
+            "en": "Xunxia"
           },
-          "icon": "wrench",
-          "panel": "bridge"
+          "icon": "phone",
+          "panel": "dashboard"
         }
       ],
       "panels": [
         {
-          "id": "bridge",
+          "id": "dashboard",
           "title": {
-            "zh": "手机助手",
-            "en": "DSH Bridge"
+            "zh": "讯匣 · 手机连接",
+            "en": "Xunxia"
           },
-          "icon": "wrench",
+          "icon": "phone",
           "placement": [
+            "plugin",
             "chat.panel",
-            "plugin"
+            "features",
+            "session.tab"
           ],
           "presentation": "sheet"
+        }
+      ],
+      "settings.items": [
+        {
+          "id": "access",
+          "group": "plugins",
+          "kind": "panel",
+          "label": {
+            "zh": "讯匣 · 授权状态",
+            "en": "Xunxia access"
+          },
+          "subtitle": {
+            "zh": "管理配对，查看短信和通知权限",
+            "en": "Pairing, SMS and notification access"
+          },
+          "icon": "phone",
+          "panel": "dashboard"
         }
       ]
     }
